@@ -6,6 +6,41 @@
    No external APIs. Data persists in localStorage only.
    ============================================================ */
 
+/* ---------- i18n (AtlasI18n runtime in i18n.js; canonical IDs stay English) ---------- */
+
+function t(key, vars) {
+  var I = (typeof AtlasI18n !== 'undefined') ? AtlasI18n : null;
+  if (I && typeof I.t === 'function') return I.t(key, vars);
+  return key;
+}
+
+function currentLang() {
+  var I = (typeof AtlasI18n !== 'undefined') ? AtlasI18n : null;
+  return (I && I.lang === 'ja') ? 'ja' : 'en';
+}
+
+function pillarLabel(pillar) { return t('pillar.' + pillar); }
+function statusLabel(status) { return t('status.' + status); }
+function bestTimeHint(platform) { return t('bestTime.' + platform); }
+
+/* Seed posts are stored canonically (English); display text localizes by seed ID
+   only while the stored text still equals the canonical seed text. Any user edit
+   turns the post into user content, which is never translated. */
+var SEED_CANONICAL = {};
+buildSeedPosts(new Date(2026, 0, 5)).forEach(function (p) { SEED_CANONICAL[p.id] = { text: p.text, title: p.title || '' }; });
+
+function displayText(post) {
+  var c = post && SEED_CANONICAL[post.id];
+  if (c && post.text === c.text) return t('seed.' + post.id + '.text');
+  return post ? post.text : '';
+}
+
+function displayTitle(post) {
+  var c = post && SEED_CANONICAL[post.id];
+  if (c && c.title && post.title === c.title) return t('seed.' + post.id + '.title');
+  return post ? (post.title || '') : '';
+}
+
 var PLATFORMS = {
   instagram: {
     id: 'instagram',
@@ -95,19 +130,19 @@ function checkCharLimit(text, platform, field) {
 
 function validatePost(post) {
   var errors = [];
-  if (!post || !PLATFORMS[post.platform]) errors.push('Choose a platform.');
-  if (!post || PILLARS.indexOf(post.pillar) === -1) errors.push('Choose a content pillar.');
-  if (!post || !post.date) errors.push('Pick a date.');
-  if (!post || !post.time) errors.push('Pick a time.');
+  if (!post || !PLATFORMS[post.platform]) errors.push(t('err.platform'));
+  if (!post || PILLARS.indexOf(post.pillar) === -1) errors.push(t('err.pillar'));
+  if (!post || !post.date) errors.push(t('err.date'));
+  if (!post || !post.time) errors.push(t('err.time'));
   if (post && post.platform === 'youtube') {
-    if (!String(post.title || '').trim()) errors.push('YouTube posts need a title.');
-    var t = checkCharLimit(post.title || '', 'youtube', 'title');
-    if (t.over) errors.push('YouTube title is ' + t.count + ' characters — limit is ' + t.limit + '.');
+    if (!String(post.title || '').trim()) errors.push(t('err.ytTitleNeeded'));
+    var tc = checkCharLimit(post.title || '', 'youtube', 'title');
+    if (tc.over) errors.push(t('err.ytTitleOver', { count: tc.count, limit: tc.limit }));
   }
-  if (!post || !String(post.text || '').trim()) errors.push('Write some post text.');
-  if (post) {
+  if (!post || !String(post.text || '').trim()) errors.push(t('err.textNeeded'));
+  if (post && PLATFORMS[post.platform]) {
     var c = checkCharLimit(post.text || '', post.platform, 'caption');
-    if (c.over) errors.push('Post text is ' + c.count + ' characters — limit is ' + c.limit + ' for ' + PLATFORMS[post.platform].name + '.');
+    if (c.over) errors.push(t('err.textOver', { count: c.count, limit: c.limit, platform: PLATFORMS[post.platform].name }));
   }
   return { ok: errors.length === 0, errors: errors };
 }
@@ -166,18 +201,66 @@ function isInWeek(dateKey, weekStart) {
 }
 
 function formatDayLabel(date) {
+  var d = new Date(date);
+  if (currentLang() === 'ja') {
+    return new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' }).format(d);
+  }
   var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var d = new Date(date);
   return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
 }
 
 function formatWeekLabel(weekStart) {
   var dates = getWeekDates(weekStart);
+  if (currentLang() === 'ja') {
+    var end = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(dates[6]);
+    return formatDayLabel(dates[0]) + ' – ' + end;
+  }
   return formatDayLabel(dates[0]) + ' – ' + formatDayLabel(dates[6]) + ' ' + dates[6].getFullYear();
 }
 
+function dayNameLabel(date) {
+  var d = new Date(date);
+  if (currentLang() === 'ja') return new Intl.DateTimeFormat('ja-JP', { weekday: 'short' }).format(d);
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+}
+
+function dayDateLabel(date) {
+  var d = new Date(date);
+  if (currentLang() === 'ja') return new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric' }).format(d);
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return d.getDate() + ' ' + months[d.getMonth()];
+}
+
 /* ---------- Hashtag suggestions ---------- */
+
+var JA_STOPWORDS = { 'これ': 1, 'それ': 1, 'あれ': 1, 'こと': 1, 'もの': 1, 'ため': 1, 'よう': 1, 'さん': 1, 'です': 1, 'ます': 1, 'する': 1, 'いる': 1, 'ある': 1, 'なる': 1, 'できる': 1, 'について': 1, 'として': 1, 'そして': 1, 'しかし': 1, 'また': 1, 'とても': 1, 'すごく': 1, 'ちょっと': 1 };
+var JA_PARTICLE_SUFFIXES = ['について', 'として', 'しました', 'します', 'でした', 'ください', 'から', 'まで', 'より', 'です', 'ます', 'する', 'した', 'して', 'いる', 'ある', 'こと', 'もの', 'ため', 'など', 'は', 'が', 'を', 'に', 'の', 'で', 'と', 'も', 'へ', 'や', 'ね', 'よ', 'か'];
+
+function extractJapaneseKeywords(text) {
+  var cleaned = String(text || '')
+    .replace(/#[^\s#]+/g, ' ')
+    .replace(/[、。！？「」『』・…：；,.!?]/g, ' ');
+  var runs = cleaned.match(/[\u3040-\u30ff\u4e00-\u9fff\u30fc]{2,}/g) || [];
+  var segments = [];
+  runs.forEach(function (run) {
+    run.split(/[はがをにのへとでもや]/).forEach(function (seg) { if (seg.length >= 2) segments.push(seg); });
+  });
+  var out = [];
+  segments.forEach(function (seg) {
+    var w = seg;
+    var changed = true;
+    while (changed && w.length > 2) {
+      changed = false;
+      for (var i = 0; i < JA_PARTICLE_SUFFIXES.length; i++) {
+        var suf = JA_PARTICLE_SUFFIXES[i];
+        if (w.length - suf.length >= 2 && w.slice(-suf.length) === suf) { w = w.slice(0, -suf.length); changed = true; break; }
+      }
+    }
+    if (w.length >= 2 && w.length <= 14 && !JA_STOPWORDS[w]) out.push(w);
+  });
+  return out;
+}
 
 function extractKeywords(text, max) {
   var limit = typeof max === 'number' ? max : 5;
@@ -186,7 +269,8 @@ function extractKeywords(text, max) {
     .replace(/#[a-z0-9_]+/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter(function (w) { return w.length >= 4 && !STOPWORDS[w]; });
+    .filter(function (w) { return w.length >= 4 && !STOPWORDS[w]; })
+    .concat(extractJapaneseKeywords(text));
   var freq = {};
   var order = [];
   words.forEach(function (w) {
@@ -198,7 +282,12 @@ function extractKeywords(text, max) {
 }
 
 function toHashtag(word) {
-  var clean = String(word || '').replace(/[^a-z0-9]/gi, '');
+  var raw = String(word || '');
+  if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(raw)) {
+    var ja = raw.replace(/[^\u3040-\u30ff\u4e00-\u9fff\u30fcA-Za-z0-9]/g, '');
+    return ja ? '#' + ja : '';
+  }
+  var clean = raw.replace(/[^a-z0-9]/gi, '');
   if (!clean) return '';
   return '#' + clean.charAt(0).toUpperCase() + clean.slice(1);
 }
@@ -277,8 +366,8 @@ function sortPosts(posts) {
 function buildWeeklySummary(posts, weekStart) {
   var stats = computeStats(posts, weekStart);
   var lines = [];
-  lines.push('Social Media Content Plan — ' + formatWeekLabel(weekStart));
-  lines.push(stats.totalThisWeek + ' post(s) planned this week.');
+  lines.push(t('summary.title', { range: formatWeekLabel(weekStart) }));
+  lines.push(t('summary.planned', { n: stats.totalThisWeek }));
   lines.push('');
   var dates = getWeekDates(weekStart);
   dates.forEach(function (d) {
@@ -286,32 +375,32 @@ function buildWeeklySummary(posts, weekStart) {
     var dayPosts = sortPosts(stats.weekPosts.filter(function (p) { return p.date === key; }));
     lines.push(formatDayLabel(d) + ':');
     if (!dayPosts.length) {
-      lines.push('  (no posts)');
+      lines.push('  ' + t('summary.noPosts'));
     } else {
       dayPosts.forEach(function (p) {
         var name = PLATFORMS[p.platform] ? PLATFORMS[p.platform].name : p.platform;
-        var head = p.platform === 'youtube' && p.title ? p.title + ' — ' : '';
-        lines.push('  • ' + p.time + ' · ' + name + ' · ' + p.pillar + ' · ' + p.status + ' — ' + head + String(p.text || '').replace(/\s+/g, ' ').slice(0, 140));
+        var head = p.platform === 'youtube' && displayTitle(p) ? displayTitle(p) + ' — ' : '';
+        lines.push('  • ' + p.time + ' · ' + name + ' · ' + pillarLabel(p.pillar) + ' · ' + statusLabel(p.status) + ' — ' + head + String(displayText(p) || '').replace(/\s+/g, ' ').slice(0, 140));
       });
     }
   });
   lines.push('');
-  lines.push('Pillar balance: ' + stats.pillarBalance.map(function (b) { return b.pillar + ' ' + b.count; }).join(' · '));
-  lines.push('Planned with Social Media Content Planner (front-end demo).');
+  lines.push(t('summary.pillarBalance') + stats.pillarBalance.map(function (b) { return pillarLabel(b.pillar) + ' ' + b.count; }).join(' · '));
+  lines.push(t('summary.footer'));
   return lines.join('\n');
 }
 
 function exportToText(posts) {
   var sorted = sortPosts(posts);
-  var lines = ['Social Media Content Plan — exported posts', ''];
+  var lines = [t('export.title'), ''];
   sorted.forEach(function (p, i) {
     var name = PLATFORMS[p.platform] ? PLATFORMS[p.platform].name : p.platform;
-    lines.push((i + 1) + '. ' + p.date + ' ' + p.time + ' · ' + name + ' · ' + p.pillar + ' · ' + p.status);
-    if (p.platform === 'youtube' && p.title) lines.push('   Title: ' + p.title);
-    lines.push('   ' + String(p.text || '').replace(/\n/g, '\n   '));
+    lines.push((i + 1) + '. ' + p.date + ' ' + p.time + ' · ' + name + ' · ' + pillarLabel(p.pillar) + ' · ' + statusLabel(p.status));
+    if (p.platform === 'youtube' && displayTitle(p)) lines.push('   ' + t('export.titleLabel') + displayTitle(p));
+    lines.push('   ' + String(displayText(p) || '').replace(/\n/g, '\n   '));
     lines.push('');
   });
-  if (!sorted.length) lines.push('(no posts)');
+  if (!sorted.length) lines.push(t('export.none'));
   return lines.join('\n');
 }
 
@@ -390,10 +479,10 @@ if (typeof document !== 'undefined') {
     var platform = currentPlatform();
     var isYt = platform === 'youtube';
     els.ytTitleField.classList.toggle('hidden', !isYt);
-    els.captionLabel.textContent = isYt ? 'YouTube description' : 'Caption / post text';
+    els.captionLabel.textContent = isYt ? t('composer.ytDescLabel') : t('composer.captionLabel');
 
     var c = checkCharLimit(els.textInput.value, platform, 'caption');
-    els.charCounter.textContent = c.count.toLocaleString('en-IN') + ' / ' + c.limit.toLocaleString('en-IN') + (c.over ? ' — over limit' : ' · ' + c.remaining + ' left');
+    els.charCounter.textContent = c.count.toLocaleString('en-IN') + ' / ' + c.limit.toLocaleString('en-IN') + (c.over ? ' ' + t('counter.over') : ' ' + t('counter.left', { n: c.remaining }));
     els.charCounter.className = 'counter-inline' + (c.over ? ' over' : c.near ? ' near' : '');
     var pct = Math.min(100, c.limit ? (c.count / c.limit) * 100 : 0);
     els.charMeter.style.width = pct + '%';
@@ -401,19 +490,19 @@ if (typeof document !== 'undefined') {
 
     var titleOver = false;
     if (isYt) {
-      var t = checkCharLimit(els.titleInput.value, 'youtube', 'title');
-      titleOver = t.over;
-      els.titleCounter.textContent = t.count + ' / ' + t.limit + (t.over ? ' — over limit' : '');
-      els.titleCounter.className = 'counter-inline' + (t.over ? ' over' : t.near ? ' near' : '');
+      var tc = checkCharLimit(els.titleInput.value, 'youtube', 'title');
+      titleOver = tc.over;
+      els.titleCounter.textContent = tc.count + ' / ' + tc.limit + (tc.over ? ' ' + t('counter.over') : '');
+      els.titleCounter.className = 'counter-inline' + (tc.over ? ' over' : tc.near ? ' near' : '');
     }
 
     if (c.over || titleOver) {
       els.charWarning.textContent = c.over
-        ? 'Over the ' + PLATFORMS[platform].name + ' limit by ' + Math.abs(c.remaining) + ' character(s). Shorten the text to save.'
-        : 'YouTube title is over 100 characters. Shorten the title to save.';
+        ? t('counter.warningOver', { platform: PLATFORMS[platform].name, n: Math.abs(c.remaining) })
+        : t('counter.warningTitleOver');
       els.charWarning.classList.remove('hidden');
     } else if (c.near) {
-      els.charWarning.textContent = 'Close to the limit — ' + c.remaining + ' character(s) left.';
+      els.charWarning.textContent = t('counter.warningNear', { n: c.remaining });
       els.charWarning.classList.remove('hidden');
     } else {
       els.charWarning.classList.add('hidden');
@@ -424,14 +513,18 @@ if (typeof document !== 'undefined') {
 
   function updateBestTime() {
     var p = PLATFORMS[currentPlatform()];
-    els.bestTimeHint.textContent = p.name + ': ' + p.bestTimeHint;
+    els.bestTimeHint.textContent = p.name + ': ' + bestTimeHint(p.id);
   }
 
   function updateHashtags() {
     var tags = suggestHashtags(els.textInput.value, els.pillarSelect.value, currentPlatform());
     els.hashtagList.innerHTML = '';
     if (!tags.length) {
-      els.hashtagList.innerHTML = '<span class="muted">Start typing — suggestions will appear here.</span>';
+      els.hashtagList.innerHTML = '';
+      var emptySpan = document.createElement('span');
+      emptySpan.className = 'muted';
+      emptySpan.textContent = t('hashtags.empty');
+      els.hashtagList.appendChild(emptySpan);
       return;
     }
     tags.forEach(function (tag) {
@@ -468,10 +561,14 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  function syncComposerLabels() {
+    els.composerTitle.textContent = state.editingId ? t('composer.editTitle') : t('composer.title');
+    els.saveBtn.textContent = state.editingId ? t('composer.saveChanges') : t('composer.addToCalendar');
+  }
+
   function resetForm(keepDate) {
     state.editingId = null;
-    els.composerTitle.textContent = 'Compose a post';
-    els.saveBtn.textContent = 'Add to calendar';
+    syncComposerLabels();
     els.editingBadge.classList.add('hidden');
     els.cancelEdit.classList.add('hidden');
     els.textInput.value = '';
@@ -493,15 +590,15 @@ if (typeof document !== 'undefined') {
     els.dateInput.value = post.date;
     els.timeInput.value = post.time;
     els.statusSelect.value = post.status;
-    els.titleInput.value = post.title || '';
-    els.textInput.value = post.text || '';
-    els.composerTitle.textContent = 'Edit post';
-    els.saveBtn.textContent = 'Save changes';
+    els.titleInput.value = displayTitle(post);
+    els.textInput.value = displayText(post);
+    syncComposerLabels();
     els.editingBadge.classList.remove('hidden');
     els.cancelEdit.classList.remove('hidden');
     els.formMessage.textContent = '';
     refreshComposer();
-    document.querySelector('[aria-label="Post composer"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var panel = document.getElementById('composerPanel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ----- Rendering ----- */
@@ -514,12 +611,17 @@ if (typeof document !== 'undefined') {
       return '<li><span><span class="dot dot-' + key + '"></span>' + PLATFORMS[key].name + '</span><b>' + stats.perPlatform[key] + '</b></li>';
     }).join('');
     els.statStatus.innerHTML = STATUSES.map(function (s) {
-      return '<li><span>' + s + '</span><b>' + stats.perStatus[s] + '</b></li>';
+      return '<li><span>' + escapeHtml(statusLabel(s)) + '</span><b>' + stats.perStatus[s] + '</b></li>';
     }).join('');
-    els.statPillars.innerHTML = stats.pillarBalance.map(function (b) {
-      return '<div class="pillar-row"><div class="pillar-top"><span>' + escapeHtml(b.pillar) + '</span><b>' + b.count + ' · ' + b.percent + '%</b></div>' +
-        '<div class="bar"><div class="bar-fill" style="width:' + b.percent + '%"></div></div></div>';
-    }).join('');
+    els.statPillars.innerHTML = '';
+    stats.pillarBalance.forEach(function (b) {
+      var row = document.createElement('div');
+      row.className = 'pillar-row';
+      row.innerHTML = '<div class="pillar-top"><span>' + escapeHtml(pillarLabel(b.pillar)) + '</span><b>' + b.count + ' · ' + b.percent + '%</b></div>' +
+        '<div class="bar"><div class="bar-fill"></div></div>';
+      row.querySelector('.bar-fill').style.width = b.percent + '%';
+      els.statPillars.appendChild(row);
+    });
   }
 
   function renderCalendar() {
@@ -532,22 +634,24 @@ if (typeof document !== 'undefined') {
       var dayPosts = sortPosts(state.posts.filter(function (p) { return p.date === key; }));
       var col = document.createElement('div');
       col.className = 'day' + (isSameDay(d, today) ? ' today' : '');
-      var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      col.innerHTML = '<div class="day-head"><span class="day-name">' + names[d.getDay()].slice(0, 3) + '</span>' +
-        '<span class="day-date">' + formatDayLabel(d).split(' ').slice(1).join(' ') + '</span></div>' +
-        (isSameDay(d, today) ? '<span class="today-tag">Today</span><div style="height:8px"></div>' : '');
+      col.innerHTML = '<div class="day-head"><span class="day-name">' + escapeHtml(dayNameLabel(d)) + '</span>' +
+        '<span class="day-date">' + escapeHtml(dayDateLabel(d)) + '</span></div>' +
+        (isSameDay(d, today) ? '<span class="today-tag">' + escapeHtml(t('calendar.today')) + '</span><div class="today-spacer"></div>' : '');
       if (!dayPosts.length) {
-        col.innerHTML += '<div class="day-empty">No posts</div>';
+        var emptyDiv = document.createElement('div');
+        emptyDiv.className = 'day-empty';
+        emptyDiv.textContent = t('calendar.noPosts');
+        col.appendChild(emptyDiv);
       } else {
         dayPosts.forEach(function (p) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'cal-post';
-          b.title = 'Click to edit';
-          var head = p.platform === 'youtube' && p.title ? p.title : p.text;
+          b.title = t('calendar.clickToEdit');
+          var head = p.platform === 'youtube' && displayTitle(p) ? displayTitle(p) : displayText(p);
           b.innerHTML = '<span class="cp-top"><span><span class="dot dot-' + p.platform + '"></span>' + PLATFORMS[p.platform].name + '</span><span>' + escapeHtml(p.time) + '</span></span>' +
             '<span class="cp-text">' + escapeHtml(head) + '</span>' +
-            '<span class="cp-top"><span>' + escapeHtml(p.pillar) + '</span><span>' + escapeHtml(p.status) + '</span></span>';
+            '<span class="cp-top"><span>' + escapeHtml(pillarLabel(p.pillar)) + '</span><span>' + escapeHtml(statusLabel(p.status)) + '</span></span>';
           b.addEventListener('click', function () { startEdit(p); });
           col.appendChild(b);
         });
@@ -558,17 +662,17 @@ if (typeof document !== 'undefined') {
 
   function renderPosts() {
     var filtered = sortPosts(filterPosts(state.posts, els.filterPlatform.value, els.filterStatus.value));
-    els.postsCount.textContent = filtered.length + ' of ' + state.posts.length + ' post(s)';
+    els.postsCount.textContent = t('posts.count', { shown: filtered.length, total: state.posts.length });
     els.emptyState.classList.toggle('hidden', filtered.length > 0);
     els.postsList.innerHTML = '';
     filtered.forEach(function (p) {
       var card = document.createElement('article');
       card.className = 'post-card';
       var c = checkCharLimit(p.text, p.platform, 'caption');
-      var html = '<div class="post-top"><span class="post-meta"><span class="dot dot-' + p.platform + '"></span><b style="color:var(--text)">' + PLATFORMS[p.platform].name + '</b> · ' + escapeHtml(p.pillar) + ' · ' + escapeHtml(p.date) + ' ' + escapeHtml(p.time) + ' · ' + c.count + '/' + c.limit + ' chars</span>' +
-        '<span class="pill pill-' + escapeHtml(p.status) + '">' + escapeHtml(p.status) + '</span></div>';
-      if (p.platform === 'youtube' && p.title) html += '<p class="post-title">' + escapeHtml(p.title) + '</p>';
-      html += '<p class="post-text">' + escapeHtml(p.text) + '</p>';
+      var html = '<div class="post-top"><span class="post-meta"><span class="dot dot-' + p.platform + '"></span><b>' + PLATFORMS[p.platform].name + '</b> · ' + escapeHtml(pillarLabel(p.pillar)) + ' · ' + escapeHtml(p.date) + ' ' + escapeHtml(p.time) + ' · ' + escapeHtml(t('posts.chars', { count: c.count, limit: c.limit })) + '</span>' +
+        '<span class="pill pill-' + escapeHtml(p.status) + '">' + escapeHtml(statusLabel(p.status)) + '</span></div>';
+      if (p.platform === 'youtube' && displayTitle(p)) html += '<p class="post-title">' + escapeHtml(displayTitle(p)) + '</p>';
+      html += '<p class="post-text">' + escapeHtml(displayText(p)) + '</p>';
       card.innerHTML = html;
 
       var statusRow = document.createElement('div');
@@ -577,7 +681,7 @@ if (typeof document !== 'undefined') {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn btn-small' + (p.status === s ? ' active' : '');
-        b.textContent = s === 'Published' ? 'Mark Published' : s;
+        b.textContent = s === 'Published' ? t('posts.markPublished') : statusLabel(s);
         b.addEventListener('click', function () {
           p.status = s;
           persist();
@@ -590,10 +694,10 @@ if (typeof document !== 'undefined') {
       var actions = document.createElement('div');
       actions.className = 'post-actions';
       var editBtn = document.createElement('button');
-      editBtn.type = 'button'; editBtn.className = 'btn btn-small btn-soft'; editBtn.textContent = 'Edit';
+      editBtn.type = 'button'; editBtn.className = 'btn btn-small btn-soft'; editBtn.textContent = t('posts.edit');
       editBtn.addEventListener('click', function () { startEdit(p); });
       var delBtn = document.createElement('button');
-      delBtn.type = 'button'; delBtn.className = 'btn btn-small btn-danger'; delBtn.textContent = 'Delete';
+      delBtn.type = 'button'; delBtn.className = 'btn btn-small btn-danger'; delBtn.textContent = t('posts.delete');
       delBtn.addEventListener('click', function () {
         state.posts = state.posts.filter(function (x) { return x.id !== p.id; });
         if (state.editingId === p.id) resetForm(true);
@@ -654,7 +758,7 @@ if (typeof document !== 'undefined') {
     els.useBestTime.addEventListener('click', function () {
       els.timeInput.value = getBestTime(currentPlatform());
       if (!els.dateInput.value) els.dateInput.value = formatDateKey(new Date());
-      els.formMessage.textContent = 'Best time applied: ' + els.timeInput.value + ' (' + PLATFORMS[currentPlatform()].bestTimeHint + ')';
+      els.formMessage.textContent = t('bestTime.applied', { time: els.timeInput.value, hint: bestTimeHint(currentPlatform()) });
       els.formMessage.classList.remove('error');
     });
 
@@ -668,11 +772,15 @@ if (typeof document !== 'undefined') {
         return;
       }
       if (state.editingId) {
+        /* Saving an untouched localized seed keeps the canonical stored text. */
+        var canon = SEED_CANONICAL[state.editingId];
+        if (canon && post.text === t('seed.' + state.editingId + '.text')) post.text = canon.text;
+        if (canon && canon.title && post.title === t('seed.' + state.editingId + '.title')) post.title = canon.title;
         state.posts = state.posts.map(function (p) { return p.id === state.editingId ? post : p; });
-        els.formMessage.textContent = 'Post updated.';
+        els.formMessage.textContent = t('msg.postUpdated');
       } else {
         state.posts.push(post);
-        els.formMessage.textContent = 'Post added to the calendar.';
+        els.formMessage.textContent = t('msg.postAdded');
       }
       els.formMessage.classList.remove('error');
       persist();
@@ -680,7 +788,7 @@ if (typeof document !== 'undefined') {
       state.weekStart = getWeekStart(parseDateKey(post.date) || new Date());
       renderAll();
       resetForm(true);
-      els.formMessage.textContent = 'Saved. The calendar is showing the week of ' + post.date + '.';
+      els.formMessage.textContent = t('msg.savedWeek', { date: post.date });
     });
 
     els.cancelEdit.addEventListener('click', function () { resetForm(true); });
@@ -695,16 +803,16 @@ if (typeof document !== 'undefined') {
 
     els.exportTxt.addEventListener('click', function () {
       download('content-plan.txt', exportToText(sortPosts(state.posts)), 'text/plain');
-      exportMessage('Downloaded content-plan.txt (' + state.posts.length + ' post(s)).');
+      exportMessage(t('msg.downloadedTxt', { n: state.posts.length }));
     });
     els.exportJson.addEventListener('click', function () {
       download('content-plan.json', JSON.stringify(sortPosts(state.posts), null, 2), 'application/json');
-      exportMessage('Downloaded content-plan.json (' + state.posts.length + ' post(s)).');
+      exportMessage(t('msg.downloadedJson', { n: state.posts.length }));
     });
     els.copySummary.addEventListener('click', function () {
       var summary = buildWeeklySummary(state.posts, state.weekStart);
-      function done() { exportMessage('Weekly summary copied to clipboard.'); }
-      function fail() { exportMessage('Copy failed — your browser blocked clipboard access. Use Download .txt instead.', true); }
+      function done() { exportMessage(t('msg.copied')); }
+      function fail() { exportMessage(t('msg.copyFailed'), true); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summary).then(done, fail);
       } else {
@@ -723,11 +831,17 @@ if (typeof document !== 'undefined') {
       persist();
       resetForm(false);
       renderAll();
-      exportMessage('Demo data reset — 8 sample posts seeded for this week.');
+      exportMessage(t('msg.resetDone'));
     });
 
     resetForm(false);
     renderAll();
+
+    document.addEventListener('atlas:langchange', function () {
+      syncComposerLabels();
+      refreshComposer();
+      renderAll();
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -766,6 +880,13 @@ if (typeof module !== 'undefined' && module.exports) {
     buildWeeklySummary: buildWeeklySummary,
     exportToText: exportToText,
     getBestTime: getBestTime,
-    buildSeedPosts: buildSeedPosts
+    buildSeedPosts: buildSeedPosts,
+    displayText: displayText,
+    displayTitle: displayTitle,
+    pillarLabel: pillarLabel,
+    statusLabel: statusLabel,
+    dayNameLabel: dayNameLabel,
+    dayDateLabel: dayDateLabel,
+    extractJapaneseKeywords: extractJapaneseKeywords
   };
 }

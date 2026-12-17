@@ -1,28 +1,43 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The Sticker Studio — Social Media Content Planner | Suryansh Thakur</title>
-<meta name="description" content="Workshop No. 4 of The Builder's Atlas: a front-end demo content planner for Instagram, LinkedIn, X and YouTube. Plan a week, check character limits, and export your schedule — all in your browser." />
+<title data-i18n-meta="meta.title">The Sticker Studio — Social Media Content Planner | Suryansh Thakur</title>
+<meta name="description" data-i18n-meta="meta.description" content="Workshop No. 4 of The Builder's Atlas: a front-end demo content planner for Instagram, LinkedIn, X and YouTube. Plan a week, check character limits, and export your schedule — all in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:title" data-i18n-meta="meta.ogTitle" content="The Sticker Studio — Social Media Content Planner" />
+<meta property="og:description" data-i18n-meta="meta.ogDescription" content="Front-end demo: plan a week across Instagram, LinkedIn, X and YouTube, check character limits, and export the plan. Runs entirely in your browser." />
+<meta property="og:url" content="https://beingcrazyasalways.github.io/social-media-planner/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" data-i18n-meta="meta.ogTitle" content="The Sticker Studio — Social Media Content Planner" />
+<meta name="twitter:description" data-i18n-meta="meta.ogDescription" content="Front-end demo: plan a week across Instagram, LinkedIn, X and YouTube, check character limits, and export the plan. Runs entirely in your browser." />
+<link rel="canonical" href="https://beingcrazyasalways.github.io/social-media-planner/" />
+<link rel="alternate" hreflang="en" href="https://beingcrazyasalways.github.io/social-media-planner/?lang=en" />
+<link rel="alternate" hreflang="ja" href="https://beingcrazyasalways.github.io/social-media-planner/?lang=ja" />
+<link rel="alternate" hreflang="x-default" href="https://beingcrazyasalways.github.io/social-media-planner/" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'" />
-<script src="theme-init.js?v=2"></script>
+<script src="theme-init.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=2" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
 <div class="atlas-strip">
   <div class="wrap atlas-strip-inner">
-    <a class="atlas-brand" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" aria-label="The Builder's Atlas — portfolio projects">
+    <a class="atlas-brand" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n-attr="aria-label:common.brandAria" aria-label="The Builder's Atlas — portfolio projects">
       <svg class="compass" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="compass-ring" cx="20" cy="20" r="17"/><circle class="compass-ring-inner" cx="20" cy="20" r="11.5"/><path class="compass-tick" d="M20 2v5M20 33v5M2 20h5M33 20h5"/><text class="compass-st" x="20" y="24">ST</text></svg>
-      <span class="atlas-strip-text">Workshop No. 4 — a Suryansh Thakur build · Part of The Builder's Atlas</span>
+      <span class="atlas-strip-text" data-i18n="common.stripText">Workshop No. 4 — a Suryansh Thakur build · Part of The Builder's Atlas</span>
     </a>
     <div class="atlas-strip-actions">
-      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" aria-pressed="false">◐ Theme</button>
-      <a class="atlas-back" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">← Back to the Atlas</a>
+      <div class="lang-switch" role="group" aria-label="Language / 言語">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" data-i18n-attr="aria-label:common.themeAria" aria-label="Toggle light and dark theme" aria-pressed="false">◐ <span data-i18n="common.theme">Theme</span></button>
+      <a class="atlas-back" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n="common.backToAtlas">← Back to the Atlas</a>
     </div>
   </div>
 </div>
@@ -30,32 +45,32 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <div>
-      <p class="eyebrow">Workshop No. 4 · The Sticker Studio — Content planning</p>
-      <h1 class="stamp-in">Social Media <span class="grad">Content Planner</span></h1>
-      <p class="sub">Plan a week across Instagram, LinkedIn, X and YouTube — check limits, balance pillars, and export the plan.</p>
-      <p class="demo-note">Front-end demo — sample data, runs locally in your browser. Not connected to real social accounts.</p>
+      <p class="eyebrow" data-i18n="header.eyebrow">Workshop No. 4 · The Sticker Studio — Content planning</p>
+      <h1 class="stamp-in" data-i18n-html="header.title">Social Media <span class="grad">Content Planner</span></h1>
+      <p class="sub" data-i18n="header.sub">Plan a week across Instagram, LinkedIn, X and YouTube — check limits, balance pillars, and export the plan.</p>
+      <p class="demo-note" data-i18n="header.demoNote">Front-end demo — sample data, runs locally in your browser. Not connected to real social accounts.</p>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <!-- Stats strip -->
-  <section class="stats glass" aria-label="Weekly stats">
+  <section class="stats glass" data-i18n-attr="aria-label:stats.aria" aria-label="Weekly stats">
     <div class="stat-main">
-      <span class="stat-label">Posts this week</span>
+      <span class="stat-label" data-i18n="stats.postsThisWeek">Posts this week</span>
       <strong id="statWeekTotal" class="stat-number">0</strong>
       <span id="statWeekRange" class="stat-hint">—</span>
     </div>
     <div class="stat-block">
-      <h2>Per platform</h2>
+      <h2 data-i18n="stats.perPlatform">Per platform</h2>
       <ul id="statPlatforms" class="stat-list"></ul>
     </div>
     <div class="stat-block stat-pillars">
-      <h2>Pillar balance</h2>
+      <h2 data-i18n="stats.pillarBalance">Pillar balance</h2>
       <div id="statPillars"></div>
     </div>
     <div class="stat-block">
-      <h2>Status</h2>
+      <h2 data-i18n="stats.status">Status</h2>
       <ul id="statStatus" class="stat-list"></ul>
     </div>
   </section>
@@ -63,123 +78,123 @@
   <div class="route-divider" aria-hidden="true"></div>
 
   <!-- Calendar -->
-  <section class="glass panel" aria-label="Weekly calendar">
+  <section class="glass panel" data-i18n-attr="aria-label:calendar.aria" aria-label="Weekly calendar">
     <div class="panel-head">
       <div>
-        <h2 class="washi">Weekly calendar</h2>
+        <h2 class="washi" data-i18n="calendar.title">Weekly calendar</h2>
         <p id="weekLabel" class="muted">—</p>
       </div>
       <div class="week-nav">
-        <button type="button" id="prevWeek" class="btn btn-ghost" aria-label="Previous week">← Prev</button>
-        <button type="button" id="thisWeek" class="btn btn-ghost">This week</button>
-        <button type="button" id="nextWeek" class="btn btn-ghost" aria-label="Next week">Next →</button>
+        <button type="button" id="prevWeek" class="btn btn-ghost" data-i18n-attr="aria-label:calendar.prevAria" data-i18n="calendar.prev" aria-label="Previous week">← Prev</button>
+        <button type="button" id="thisWeek" class="btn btn-ghost" data-i18n="calendar.thisWeek">This week</button>
+        <button type="button" id="nextWeek" class="btn btn-ghost" data-i18n-attr="aria-label:calendar.nextAria" data-i18n="calendar.next" aria-label="Next week">Next →</button>
       </div>
     </div>
     <div class="calendar-scroll">
-      <div id="calendar" class="calendar" role="grid" aria-label="Posts by day"></div>
+      <div id="calendar" class="calendar" role="grid" data-i18n-attr="aria-label:calendar.gridAria" aria-label="Posts by day"></div>
     </div>
-    <p class="hint">Click a post in the calendar to edit it. Times are shown as entered (IST hints in the composer).</p>
+    <p class="hint" data-i18n="calendar.hint">Click a post in the calendar to edit it. Times are shown as entered (IST hints in the composer).</p>
   </section>
 
   <div class="grid-2">
     <!-- Composer -->
-    <section class="glass panel" aria-label="Post composer">
+    <section class="glass panel" id="composerPanel" data-i18n-attr="aria-label:composer.aria" aria-label="Post composer">
       <div class="panel-head">
         <h2 id="composerTitle" class="washi">Compose a post</h2>
-        <span id="editingBadge" class="badge hidden">Editing</span>
+        <span id="editingBadge" class="badge hidden" data-i18n="composer.editing">Editing</span>
       </div>
 
       <form id="composerForm" novalidate>
         <div class="field-row">
           <label class="field">
-            <span>Platform</span>
+            <span data-i18n="composer.platform">Platform</span>
             <select id="platformSelect" required>
-              <option value="instagram">Instagram — caption 2,200</option>
-              <option value="linkedin">LinkedIn — 3,000</option>
-              <option value="x">X (Twitter) — 280</option>
-              <option value="youtube">YouTube — title 100 / description 5,000</option>
+              <option value="instagram" data-i18n="opt.instagram">Instagram — caption 2,200</option>
+              <option value="linkedin" data-i18n="opt.linkedin">LinkedIn — 3,000</option>
+              <option value="x" data-i18n="opt.x">X (Twitter) — 280</option>
+              <option value="youtube" data-i18n="opt.youtube">YouTube — title 100 / description 5,000</option>
             </select>
           </label>
           <label class="field">
-            <span>Content pillar</span>
+            <span data-i18n="composer.pillar">Content pillar</span>
             <select id="pillarSelect" required>
-              <option value="Educational">Educational</option>
-              <option value="Promotional">Promotional</option>
-              <option value="Behind-the-Scenes">Behind-the-Scenes</option>
-              <option value="Engagement">Engagement</option>
-              <option value="Testimonial">Testimonial</option>
+              <option value="Educational" data-i18n="pillar.Educational">Educational</option>
+              <option value="Promotional" data-i18n="pillar.Promotional">Promotional</option>
+              <option value="Behind-the-Scenes" data-i18n="pillar.Behind-the-Scenes">Behind-the-Scenes</option>
+              <option value="Engagement" data-i18n="pillar.Engagement">Engagement</option>
+              <option value="Testimonial" data-i18n="pillar.Testimonial">Testimonial</option>
             </select>
           </label>
         </div>
 
         <div class="field-row">
           <label class="field">
-            <span>Date</span>
+            <span data-i18n="composer.date">Date</span>
             <input type="date" id="dateInput" required />
           </label>
           <label class="field">
-            <span>Time</span>
+            <span data-i18n="composer.time">Time</span>
             <input type="time" id="timeInput" required />
           </label>
           <label class="field">
-            <span>Status</span>
+            <span data-i18n="composer.status">Status</span>
             <select id="statusSelect">
-              <option value="Draft">Draft</option>
-              <option value="Scheduled" selected>Scheduled</option>
-              <option value="Published">Published</option>
+              <option value="Draft" data-i18n="status.Draft">Draft</option>
+              <option value="Scheduled" data-i18n="status.Scheduled" selected>Scheduled</option>
+              <option value="Published" data-i18n="status.Published">Published</option>
             </select>
           </label>
         </div>
 
         <div class="best-time" aria-live="polite">
           <div>
-            <strong>Best time hint</strong>
+            <strong data-i18n="composer.bestTime">Best time hint</strong>
             <p id="bestTimeHint" class="muted">—</p>
           </div>
-          <button type="button" id="useBestTime" class="btn btn-soft">Use best time</button>
+          <button type="button" id="useBestTime" class="btn btn-soft" data-i18n="composer.useBestTime">Use best time</button>
         </div>
 
         <label class="field hidden" id="ytTitleField">
-          <span>YouTube title <span class="counter-inline" id="titleCounter">0 / 100</span></span>
-          <input type="text" id="titleInput" placeholder="e.g. How I plan a week of content in 20 minutes" autocomplete="off" />
+          <span><span data-i18n="composer.ytTitle">YouTube title</span> <span class="counter-inline" id="titleCounter">0 / 100</span></span>
+          <input type="text" id="titleInput" data-i18n-attr="placeholder:composer.titlePlaceholder" placeholder="e.g. How I plan a week of content in 20 minutes" autocomplete="off" />
         </label>
 
         <label class="field">
           <span><span id="captionLabel">Caption / post text</span> <span class="counter-inline" id="charCounter">0 / 2,200</span></span>
-          <textarea id="textInput" rows="6" placeholder="Write your post… Mention a topic and hashtag suggestions will appear below."></textarea>
+          <textarea id="textInput" rows="6" data-i18n-attr="placeholder:composer.textPlaceholder" placeholder="Write your post… Mention a topic and hashtag suggestions will appear below."></textarea>
         </label>
         <div class="meter" aria-hidden="true"><div id="charMeter" class="meter-fill"></div></div>
         <p id="charWarning" class="warning hidden" role="alert"></p>
 
         <div class="hashtags">
           <div class="hashtags-head">
-            <strong>Hashtag suggestions</strong>
-            <span class="muted">Click to append · based on pillar + keywords in your text</span>
+            <strong data-i18n="composer.hashtags">Hashtag suggestions</strong>
+            <span class="muted" data-i18n="composer.hashtagsHint">Click to append · based on pillar + keywords in your text</span>
           </div>
           <div id="hashtagList" class="hashtag-list"></div>
         </div>
 
         <div class="form-actions">
           <button type="submit" id="saveBtn" class="btn btn-primary">Add to calendar</button>
-          <button type="button" id="cancelEdit" class="btn btn-ghost hidden">Cancel edit</button>
-          <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+          <button type="button" id="cancelEdit" class="btn btn-ghost hidden" data-i18n="composer.cancelEdit">Cancel edit</button>
+          <button type="button" id="clearBtn" class="btn btn-ghost" data-i18n="composer.clear">Clear</button>
         </div>
         <p id="formMessage" class="form-message" aria-live="polite"></p>
       </form>
     </section>
 
     <!-- Posts list -->
-    <section class="glass panel" aria-label="Posts list">
+    <section class="glass panel" data-i18n-attr="aria-label:posts.aria" aria-label="Posts list">
       <div class="panel-head">
-        <h2 class="washi">Posts</h2>
+        <h2 class="washi" data-i18n="posts.title">Posts</h2>
         <span id="postsCount" class="muted">0 posts</span>
       </div>
 
       <div class="filters">
         <label class="field">
-          <span>Filter platform</span>
+          <span data-i18n="posts.filterPlatform">Filter platform</span>
           <select id="filterPlatform">
-            <option value="all">All platforms</option>
+            <option value="all" data-i18n="opt.allPlatforms">All platforms</option>
             <option value="instagram">Instagram</option>
             <option value="linkedin">LinkedIn</option>
             <option value="x">X (Twitter)</option>
@@ -187,57 +202,58 @@
           </select>
         </label>
         <label class="field">
-          <span>Filter status</span>
+          <span data-i18n="posts.filterStatus">Filter status</span>
           <select id="filterStatus">
-            <option value="all">All statuses</option>
-            <option value="Draft">Draft</option>
+            <option value="all" data-i18n="opt.allStatuses">All statuses</option>
+            <option value="Draft" data-i18n="status.Draft">Draft</option>
             <option value="Scheduled">Scheduled</option>
-            <option value="Published">Published</option>
+            <option value="Published" data-i18n="status.Published">Published</option>
           </select>
         </label>
       </div>
 
       <div class="export-row">
-        <button type="button" id="exportTxt" class="btn btn-soft">Download .txt</button>
-        <button type="button" id="exportJson" class="btn btn-soft">Download .json</button>
-        <button type="button" id="copySummary" class="btn btn-soft">Copy weekly summary</button>
+        <button type="button" id="exportTxt" class="btn btn-soft" data-i18n="posts.exportTxt">Download .txt</button>
+        <button type="button" id="exportJson" class="btn btn-soft" data-i18n="posts.exportJson">Download .json</button>
+        <button type="button" id="copySummary" class="btn btn-soft" data-i18n="posts.copySummary">Copy weekly summary</button>
       </div>
       <p id="exportMessage" class="form-message" aria-live="polite"></p>
 
       <div id="postsList" class="posts-list"></div>
-      <p id="emptyState" class="empty hidden">No posts match these filters. Compose one on the left, or clear the filters.</p>
+      <p id="emptyState" class="empty hidden" data-i18n="posts.empty">No posts match these filters. Compose one on the left, or clear the filters.</p>
     </section>
   </div>
 
   <div class="route-divider" aria-hidden="true"></div>
 
-  <section class="glass panel limits" aria-label="Character limits reference">
-    <h2 class="washi">Character limits used in this demo</h2>
+  <section class="glass panel limits" data-i18n-attr="aria-label:limits.aria" aria-label="Character limits reference">
+    <h2 class="washi" data-i18n="limits.title">Character limits used in this demo</h2>
     <div class="limits-grid">
-      <div><strong>Instagram</strong><span>Caption 2,200</span></div>
-      <div><strong>LinkedIn</strong><span>Post 3,000</span></div>
-      <div><strong>X (Twitter)</strong><span>Post 280</span></div>
-      <div><strong>YouTube</strong><span>Title 100 · Description 5,000</span></div>
+      <div><strong>Instagram</strong><span data-i18n="limits.instagram">Caption 2,200</span></div>
+      <div><strong>LinkedIn</strong><span data-i18n="limits.linkedin">Post 3,000</span></div>
+      <div><strong>X (Twitter)</strong><span data-i18n="limits.x">Post 280</span></div>
+      <div><strong>YouTube</strong><span data-i18n="limits.youtube">Title 100 · Description 5,000</span></div>
     </div>
-    <p class="muted">The composer warns as you approach a limit and blocks saving when you go over it.</p>
+    <p class="muted" data-i18n="limits.note">The composer warns as you approach a limit and blocks saving when you go over it.</p>
   </section>
 </main>
 
 <footer class="site-footer atlas-footer">
   <div class="wrap">
-    <p>Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
+    <p data-i18n="common.footerBuilt">Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
     <p class="footer-links">
-      <a href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">Portfolio — The Builder's Atlas</a>
+      <a href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n="common.footerPortfolio">Portfolio — The Builder's Atlas</a>
       <span aria-hidden="true">·</span>
       <a href="https://github.com/beingcrazyasalways/social-media-planner" rel="noopener noreferrer">GitHub — social-media-planner</a>
-      <span class="palette-dots" aria-label="Demo palette: coral accent on the Midnight Atlas base">
+      <span class="palette-dots" data-i18n-attr="aria-label:common.paletteAria" aria-label="Demo palette: coral accent on the Midnight Atlas base">
         <span class="palette-dot dot-swatch-accent"></span><span class="palette-dot dot-swatch-text"></span><span class="palette-dot dot-swatch-muted"></span><span class="palette-dot dot-swatch-line"></span>
       </span>
     </p>
-    <p class="muted">Sample data: on first load, 8 example posts are seeded across the current week so you can explore the calendar. Everything is stored only in your browser (localStorage) — edit or delete the samples freely. <button type="button" id="resetDemo" class="link-btn">Reset demo data</button></p>
+    <p class="muted"><span data-i18n="common.sampleNote">Sample data: on first load, 8 example posts are seeded across the current week so you can explore the calendar. Everything is stored only in your browser (localStorage) — edit or delete the samples freely.</span> <button type="button" id="resetDemo" class="link-btn" data-i18n="common.resetDemo">Reset demo data</button></p>
   </div>
 </footer>
 
-<script src="app.js?v=2"></script>
+<script src="i18n.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

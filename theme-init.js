@@ -1,6 +1,20 @@
 /* The Builder's Atlas — theme init (external so CSP script-src needs no unsafe-inline).
    Sets data-theme before paint: stored choice -> prefers-color-scheme -> dark. */
 (function () {
+  /* Early language resolution (before paint): ?lang= -> stored 'atlas-lang' -> Japanese browser -> English. */
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = null;
+    if (q === 'ja' || q === 'en') { lang = q; try { localStorage.setItem('atlas-lang', q); } catch (e) {} }
+    if (!lang) { var s = null; try { s = localStorage.getItem('atlas-lang'); } catch (e) {} if (s === 'ja' || s === 'en') lang = s; }
+    if (!lang && (navigator.language || '').toLowerCase().indexOf('ja') === 0) lang = 'ja';
+    if (!lang) lang = 'en';
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('data-lang', lang);
+  } catch (e) {
+    document.documentElement.setAttribute('lang', 'en');
+    document.documentElement.setAttribute('data-lang', 'en');
+  }
   try {
     var t = localStorage.getItem('atlas-theme');
     if (t !== 'light' && t !== 'dark') {
@@ -10,12 +24,14 @@
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
-  document.addEventListener('DOMContentLoaded', function () {
+  function bindThemeToggle() {
     var b = document.getElementById('themeToggle');
     if (!b) return;
     function sync() {
       b.setAttribute('aria-pressed', document.documentElement.getAttribute('data-theme') === 'light' ? 'true' : 'false');
+      if (window.AtlasI18n) b.setAttribute('aria-label', window.AtlasI18n.t('common.themeAria'));
     }
+    if (window.AtlasI18n) window.AtlasI18n.onChange(sync);
     b.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
@@ -23,7 +39,9 @@
       sync();
     });
     sync();
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindThemeToggle);
+  else bindThemeToggle();
 })();
 
 /* Atlas workshop visit registration.

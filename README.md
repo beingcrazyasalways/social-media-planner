@@ -54,3 +54,9 @@ Open `index.html` in any modern browser — that's it. No server or install step
 ---
 
 Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas. · [Portfolio](https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects)
+
+## Languages / 言語
+
+English and Japanese (日本語) are supported. Use the EN / 日本語 switcher in the top strip, or open the demo with `?lang=ja` (English: `?lang=en`). The choice is remembered in your browser (`localStorage` key `atlas-lang`). Platform names, character limits, hashtags you type, and your own post text are never translated; sample posts are shown in the selected language until you edit them.
+
+英語と日本語に対応しています。上部の EN / 日本語 スイッチャー、または `?lang=ja` 付きのURLで切り替えられます。選択はブラウザ（`localStorage` の `atlas-lang`）に保存されます。プラットフォーム名、文字数制限、入力したハッシュタグや投稿文は翻訳されません。サンプル投稿は、編集するまで選択した言語で表示されます。

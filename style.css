@@ -22,12 +22,12 @@ html{font-size:16px;scroll-behavior:smooth}
 html,body{overflow-x:hidden}
 body{
   margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
   line-height:1.55;font-size:1rem;
 }
 img,svg{max-width:100%}
 .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
-h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.12;margin:0}
+h1,h2{font-family:Sora,Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;line-height:1.12;margin:0}
 h1{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800;letter-spacing:-.02em}
 h2{font-size:clamp(1.05rem,2vw,1.25rem);font-weight:700}
 a{color:var(--text)}
@@ -255,4 +255,23 @@ textarea{resize:vertical;min-height:120px}
   .stamp-in{animation:none}
   .chip:nth-child(odd),.chip:nth-child(even),.today-tag,.badge{transform:none}
   *{transition:none !important}
+}
+
+/* Language switcher + Japanese layout safety */
+.lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.lang-btn{min-height:44px;min-width:44px;padding:8px 14px;border:none;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+.lang-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.lang-btn:hover{color:var(--text)}
+.lang-btn[aria-pressed="true"]:hover{color:var(--on-accent)}
+.post-meta b{color:var(--text)}
+.today-spacer{height:8px}
+.post-text,.cp-text,.day-empty,.empty,.hint,.sub,.demo-note{overflow-wrap:break-word}
+:root[data-lang="ja"] body{line-height:1.7}
+:root[data-lang="ja"] .eyebrow{letter-spacing:.06em}
+:root[data-lang="ja"] .stat-label{letter-spacing:.04em}
+:root[data-lang="ja"] h1{letter-spacing:0}
+@media(max-width:480px){
+  .atlas-strip-actions{width:100%}
+  .lang-btn{padding:8px 10px}
+  .theme-toggle,.atlas-back{padding:8px 10px}
 }
