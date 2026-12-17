@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Media Content Planner — Suryansh Thakur</title>
+<meta name="description" content="A front-end demo content planner for Instagram, LinkedIn, X and YouTube. Plan a week, check character limits, and export your schedule — all in your browser." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div>
+      <p class="eyebrow">Portfolio demo · Content planning</p>
+      <h1>Social Media <span class="grad">Content Planner</span></h1>
+      <p class="sub">Plan a week across Instagram, LinkedIn, X and YouTube — check limits, balance pillars, and export the plan.</p>
+      <p class="demo-note">Front-end demo · data stays in your browser</p>
+    </div>
+    <a class="back-link" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/" target="_blank" rel="noopener">← Back to portfolio</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Stats strip -->
+  <section class="stats glass" aria-label="Weekly stats">
+    <div class="stat-main">
+      <span class="stat-label">Posts this week</span>
+      <strong id="statWeekTotal" class="stat-number">0</strong>
+      <span id="statWeekRange" class="stat-hint">—</span>
+    </div>
+    <div class="stat-block">
+      <h2>Per platform</h2>
+      <ul id="statPlatforms" class="stat-list"></ul>
+    </div>
+    <div class="stat-block stat-pillars">
+      <h2>Pillar balance</h2>
+      <div id="statPillars"></div>
+    </div>
+    <div class="stat-block">
+      <h2>Status</h2>
+      <ul id="statStatus" class="stat-list"></ul>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section class="glass panel" aria-label="Weekly calendar">
+    <div class="panel-head">
+      <div>
+        <h2>Weekly calendar</h2>
+        <p id="weekLabel" class="muted">—</p>
+      </div>
+      <div class="week-nav">
+        <button type="button" id="prevWeek" class="btn btn-ghost" aria-label="Previous week">← Prev</button>
+        <button type="button" id="thisWeek" class="btn btn-ghost">This week</button>
+        <button type="button" id="nextWeek" class="btn btn-ghost" aria-label="Next week">Next →</button>
+      </div>
+    </div>
+    <div class="calendar-scroll">
+      <div id="calendar" class="calendar" role="grid" aria-label="Posts by day"></div>
+    </div>
+    <p class="hint">Click a post in the calendar to edit it. Times are shown as entered (IST hints in the composer).</p>
+  </section>
+
+  <div class="grid-2">
+    <!-- Composer -->
+    <section class="glass panel" aria-label="Post composer">
+      <div class="panel-head">
+        <h2 id="composerTitle">Compose a post</h2>
+        <span id="editingBadge" class="badge hidden">Editing</span>
+      </div>
+
+      <form id="composerForm" novalidate>
+        <div class="field-row">
+          <label class="field">
+            <span>Platform</span>
+            <select id="platformSelect" required>
+              <option value="instagram">Instagram — caption 2,200</option>
+              <option value="linkedin">LinkedIn — 3,000</option>
+              <option value="x">X (Twitter) — 280</option>
+              <option value="youtube">YouTube — title 100 / description 5,000</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Content pillar</span>
+            <select id="pillarSelect" required>
+              <option value="Educational">Educational</option>
+              <option value="Promotional">Promotional</option>
+              <option value="Behind-the-Scenes">Behind-the-Scenes</option>
+              <option value="Engagement">Engagement</option>
+              <option value="Testimonial">Testimonial</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Date</span>
+            <input type="date" id="dateInput" required />
+          </label>
+          <label class="field">
+            <span>Time</span>
+            <input type="time" id="timeInput" required />
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="statusSelect">
+              <option value="Draft">Draft</option>
+              <option value="Scheduled" selected>Scheduled</option>
+              <option value="Published">Published</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="best-time" aria-live="polite">
+          <div>
+            <strong>Best time hint</strong>
+            <p id="bestTimeHint" class="muted">—</p>
+          </div>
+          <button type="button" id="useBestTime" class="btn btn-soft">Use best time</button>
+        </div>
+
+        <label class="field hidden" id="ytTitleField">
+          <span>YouTube title <span class="counter-inline" id="titleCounter">0 / 100</span></span>
+          <input type="text" id="titleInput" placeholder="e.g. How I plan a week of content in 20 minutes" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span><span id="captionLabel">Caption / post text</span> <span class="counter-inline" id="charCounter">0 / 2,200</span></span>
+          <textarea id="textInput" rows="6" placeholder="Write your post… Mention a topic and hashtag suggestions will appear below."></textarea>
+        </label>
+        <div class="meter" aria-hidden="true"><div id="charMeter" class="meter-fill"></div></div>
+        <p id="charWarning" class="warning hidden" role="alert"></p>
+
+        <div class="hashtags">
+          <div class="hashtags-head">
+            <strong>Hashtag suggestions</strong>
+            <span class="muted">Click to append · based on pillar + keywords in your text</span>
+          </div>
+          <div id="hashtagList" class="hashtag-list"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="saveBtn" class="btn btn-primary">Add to calendar</button>
+          <button type="button" id="cancelEdit" class="btn btn-ghost hidden">Cancel edit</button>
+          <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+        </div>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Posts list -->
+    <section class="glass panel" aria-label="Posts list">
+      <div class="panel-head">
+        <h2>Posts</h2>
+        <span id="postsCount" class="muted">0 posts</span>
+      </div>
+
+      <div class="filters">
+        <label class="field">
+          <span>Filter platform</span>
+          <select id="filterPlatform">
+            <option value="all">All platforms</option>
+            <option value="instagram">Instagram</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="x">X (Twitter)</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Filter status</span>
+          <select id="filterStatus">
+            <option value="all">All statuses</option>
+            <option value="Draft">Draft</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Published">Published</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="export-row">
+        <button type="button" id="exportTxt" class="btn btn-soft">Download .txt</button>
+        <button type="button" id="exportJson" class="btn btn-soft">Download .json</button>
+        <button type="button" id="copySummary" class="btn btn-soft">Copy weekly summary</button>
+      </div>
+      <p id="exportMessage" class="form-message" aria-live="polite"></p>
+
+      <div id="postsList" class="posts-list"></div>
+      <p id="emptyState" class="empty hidden">No posts match these filters. Compose one on the left, or clear the filters.</p>
+    </section>
+  </div>
+
+  <section class="glass panel limits" aria-label="Character limits reference">
+    <h2>Character limits used in this demo</h2>
+    <div class="limits-grid">
+      <div><strong>Instagram</strong><span>Caption 2,200</span></div>
+      <div><strong>LinkedIn</strong><span>Post 3,000</span></div>
+      <div><strong>X (Twitter)</strong><span>Post 280</span></div>
+      <div><strong>YouTube</strong><span>Title 100 · Description 5,000</span></div>
+    </div>
+    <p class="muted">The composer warns as you approach a limit and blocks saving when you go over it.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Suryansh Thakur · Front-end demo — not connected to real social accounts.</p>
+    <p class="muted">Sample data: on first load, 8 example posts are seeded across the current week so you can explore the calendar. Everything is stored only in your browser (localStorage) — edit or delete the samples freely. <button type="button" id="resetDemo" class="link-btn">Reset demo data</button></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
