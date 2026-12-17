@@ -1,27 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Social Media Content Planner — Suryansh Thakur</title>
-<meta name="description" content="A front-end demo content planner for Instagram, LinkedIn, X and YouTube. Plan a week, check character limits, and export your schedule — all in your browser." />
+<title>The Sticker Studio — Social Media Content Planner | Suryansh Thakur</title>
+<meta name="description" content="Workshop No. 4 of The Builder's Atlas: a front-end demo content planner for Instagram, LinkedIn, X and YouTube. Plan a week, check character limits, and export your schedule — all in your browser." />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'" />
+<script src="theme-init.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="atlas-strip">
+  <div class="wrap atlas-strip-inner">
+    <a class="atlas-brand" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" aria-label="The Builder's Atlas — portfolio projects">
+      <svg class="compass" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="compass-ring" cx="20" cy="20" r="17"/><circle class="compass-ring-inner" cx="20" cy="20" r="11.5"/><path class="compass-tick" d="M20 2v5M20 33v5M2 20h5M33 20h5"/><text class="compass-st" x="20" y="24">ST</text></svg>
+      <span class="atlas-strip-text">Workshop No. 4 — a Suryansh Thakur build · Part of The Builder's Atlas</span>
+    </a>
+    <div class="atlas-strip-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" aria-pressed="false">◐ Theme</button>
+      <a class="atlas-back" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">← Back to the Atlas</a>
+    </div>
+  </div>
+</div>
 
 <header class="site-header">
   <div class="wrap header-inner">
     <div>
-      <p class="eyebrow">Portfolio demo · Content planning</p>
-      <h1>Social Media <span class="grad">Content Planner</span></h1>
+      <p class="eyebrow">Workshop No. 4 · The Sticker Studio — Content planning</p>
+      <h1 class="stamp-in">Social Media <span class="grad">Content Planner</span></h1>
       <p class="sub">Plan a week across Instagram, LinkedIn, X and YouTube — check limits, balance pillars, and export the plan.</p>
-      <p class="demo-note">Front-end demo · data stays in your browser</p>
+      <p class="demo-note">Front-end demo — sample data, runs locally in your browser. Not connected to real social accounts.</p>
     </div>
-    <a class="back-link" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/" target="_blank" rel="noopener">← Back to portfolio</a>
   </div>
 </header>
 
@@ -47,11 +60,13 @@
     </div>
   </section>
 
+  <div class="route-divider" aria-hidden="true"></div>
+
   <!-- Calendar -->
   <section class="glass panel" aria-label="Weekly calendar">
     <div class="panel-head">
       <div>
-        <h2>Weekly calendar</h2>
+        <h2 class="washi">Weekly calendar</h2>
         <p id="weekLabel" class="muted">—</p>
       </div>
       <div class="week-nav">
@@ -70,7 +85,7 @@
     <!-- Composer -->
     <section class="glass panel" aria-label="Post composer">
       <div class="panel-head">
-        <h2 id="composerTitle">Compose a post</h2>
+        <h2 id="composerTitle" class="washi">Compose a post</h2>
         <span id="editingBadge" class="badge hidden">Editing</span>
       </div>
 
@@ -156,7 +171,7 @@
     <!-- Posts list -->
     <section class="glass panel" aria-label="Posts list">
       <div class="panel-head">
-        <h2>Posts</h2>
+        <h2 class="washi">Posts</h2>
         <span id="postsCount" class="muted">0 posts</span>
       </div>
 
@@ -194,8 +209,10 @@
     </section>
   </div>
 
+  <div class="route-divider" aria-hidden="true"></div>
+
   <section class="glass panel limits" aria-label="Character limits reference">
-    <h2>Character limits used in this demo</h2>
+    <h2 class="washi">Character limits used in this demo</h2>
     <div class="limits-grid">
       <div><strong>Instagram</strong><span>Caption 2,200</span></div>
       <div><strong>LinkedIn</strong><span>Post 3,000</span></div>
@@ -206,9 +223,17 @@
   </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer atlas-footer">
   <div class="wrap">
-    <p>Built by Suryansh Thakur · Front-end demo — not connected to real social accounts.</p>
+    <p>Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
+    <p class="footer-links">
+      <a href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">Portfolio — The Builder's Atlas</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/beingcrazyasalways/social-media-planner" rel="noopener noreferrer">GitHub — social-media-planner</a>
+      <span class="palette-dots" aria-label="Demo palette: coral accent on the Midnight Atlas base">
+        <span class="palette-dot dot-swatch-accent"></span><span class="palette-dot dot-swatch-text"></span><span class="palette-dot dot-swatch-muted"></span><span class="palette-dot dot-swatch-line"></span>
+      </span>
+    </p>
     <p class="muted">Sample data: on first load, 8 example posts are seeded across the current week so you can explore the calendar. Everything is stored only in your browser (localStorage) — edit or delete the samples freely. <button type="button" id="resetDemo" class="link-btn">Reset demo data</button></p>
   </div>
 </footer>

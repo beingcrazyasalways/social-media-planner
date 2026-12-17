@@ -566,7 +566,7 @@ if (typeof document !== 'undefined') {
       card.className = 'post-card';
       var c = checkCharLimit(p.text, p.platform, 'caption');
       var html = '<div class="post-top"><span class="post-meta"><span class="dot dot-' + p.platform + '"></span><b style="color:var(--text)">' + PLATFORMS[p.platform].name + '</b> · ' + escapeHtml(p.pillar) + ' · ' + escapeHtml(p.date) + ' ' + escapeHtml(p.time) + ' · ' + c.count + '/' + c.limit + ' chars</span>' +
-        '<span class="pill pill-' + p.status + '">' + p.status + '</span></div>';
+        '<span class="pill pill-' + escapeHtml(p.status) + '">' + escapeHtml(p.status) + '</span></div>';
       if (p.platform === 'youtube' && p.title) html += '<p class="post-title">' + escapeHtml(p.title) + '</p>';
       html += '<p class="post-text">' + escapeHtml(p.text) + '</p>';
       card.innerHTML = html;
