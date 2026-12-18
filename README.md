@@ -1,5 +1,12 @@
 # The Sticker Studio — Social Media Content Planner
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-Open%20now-E9A13B?style=flat-square)](https://beingcrazyasalways.github.io/social-media-planner/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE) ![Last commit](https://img.shields.io/github/last-commit/beingcrazyasalways/social-media-planner?style=flat-square)
+
+**▶ Try it live:** https://beingcrazyasalways.github.io/social-media-planner/ — no install, runs in your browser.
+
+![Social Media Content Planner screenshot](docs/screenshot.webp)
+
+
 **Workshop No. 4 of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects)** — a front-end demo for planning a week of social media content across Instagram, LinkedIn, X (Twitter) and YouTube, built by Suryansh Thakur as a portfolio project.
 
 **Live demo:** https://beingcrazyasalways.github.io/social-media-planner/
@@ -60,3 +67,14 @@ Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part
 English and Japanese (日本語) are supported. Use the EN / 日本語 switcher in the top strip, or open the demo with `?lang=ja` (English: `?lang=en`). The choice is remembered in your browser (`localStorage` key `atlas-lang`). Platform names, character limits, hashtags you type, and your own post text are never translated; sample posts are shown in the selected language until you edit them.
 
 英語と日本語に対応しています。上部の EN / 日本語 スイッチャー、または `?lang=ja` 付きのURLで切り替えられます。選択はブラウザ（`localStorage` の `atlas-lang`）に保存されます。プラットフォーム名、文字数制限、入力したハッシュタグや投稿文は翻訳されません。サンプル投稿は、編集するまで選択した言語で表示されます。
+
+## Engineering notes
+
+- Each platform has its own character limit and validation path (`getCharLimit`, `validatePost`), so over-length posts are caught before scheduling.
+- Calendar maths is explicit (`startOfDay`, `getWeekStart`, `addDays`) rather than string-based, avoiding week-boundary bugs.
+- Posts carry a content pillar and status; best-time hints are computed per platform instead of hard-coded text.
+- User-entered text is never machine-translated — only UI labels localise between EN and JA.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Built by [Suryansh Thakur](https://github.com/beingcrazyasalways) as part of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/).
